@@ -97,6 +97,14 @@ const std::array<int, MAX_MOVES> reductions = [] {
     return table;
 }();
 
+// Futility margin scale in 1/1000 units, indexed by abs(eval)
+const std::array<int, VALUE_INFINITE + 1> futilityScales = [] {
+    std::array<int, VALUE_INFINITE + 1> table{};
+    for (usize i = 0; i < table.size(); ++i)
+        table[i] = int(610 + 15 * std::sqrt(i));
+    return table;
+}();
+
 // (*Scalers):
 // The values with Scaler asterisks have proven non-linear scaling.
 // They are optimized to time controls of 180 + 1.8 and longer,
@@ -1112,6 +1120,8 @@ Value Search::Worker::search(
         Value futilityMargin = futilityMult * depth
                              - (2790 * improving + 316 * opponentWorsening) * futilityMult / 1024
                              + std::abs(correctionValue) / 187260;
+
+        futilityMargin = futilityMargin * futilityScales[std::abs(eval)] / 1000;
 
         if (eval - futilityMargin >= beta)
             return (702 * beta + 322 * eval) / 1024;
