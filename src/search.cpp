@@ -1116,6 +1116,10 @@ Value Search::Worker::search(
                              - (2790 * improving + 316 * opponentWorsening) * futilityMult / 1024
                              + std::abs(correctionValue) / 187260;
 
+        futilityMargin = futilityMargin
+                       * int(610 + 15 * std::sqrt(std::abs(eval)))
+                       / 1000;
+
         if (eval - futilityMargin >= beta)
             return (702 * beta + 322 * eval) / 1024;
     }
